@@ -1,294 +1,72 @@
-# Constraint as Structural Field
+# Whose Constraint Is It?
 
-**Replication materials for**: *Constraint as Structural Field: A Computational Analysis of Entrepreneurial Discourse*
+**Distinguishing Constraint Locus from Actor Incidence in Entrepreneurship**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![Reproducibility](https://img.shields.io/badge/reproducibility-full-brightgreen.svg)](#reproducibility)
+SCEN v18 replication materials for the Canadian Innovation Fuel interview study.
 
----
+## Run the analysis
 
-## Overview
+Download [scen.py](scen.py) by itself or clone this repository. With Python 3.12 in a fresh virtual environment, run
 
-This repository contains the complete computational pipeline, data schemas, validation artifacts, and analysis outputs for the SCEN-EC (Structural Constraint-Embedding Network analysis of Entrepreneurial Cognition) project. The paper argues that entrepreneurial constraint is better represented as position in a continuous structural field than as membership in discrete typological categories, and demonstrates this empirically through a computational analysis of 125 entrepreneurial podcast episodes.
-
-**Key findings**:
-- Five inductively derived constraint regimes (financial, market, capability, talent, institutional) stable across k = 4 to 6
-- Three interpretable compositional axes accounting for 70.4% of variance
-- Pre-specified hypothesis test yields 4-of-6 field verdicts, 0 typology verdicts
-- Eight major industries occupy distinctive positional signatures
-
----
-
-## Repository Structure
-
-```
-Constraint-as-Structural-Field/
-├── README.md                              # This file
-├── LICENSE                                # MIT license
-├── CITATION.cff                           # Citation metadata
-├── requirements.txt                       # Python dependencies
-├── .gitignore                             # Git ignore rules
-│
-├── notebooks/
-│   └── SCEN-EC-02-Github.ipynb            # Main pipeline (Colab-ready)
-│
-├── scripts/
-│   ├── 01_extract_transcripts.py          # Segment .docx transcripts into sentences
-│   ├── 02_build_embeddings.py             # Generate sentence embeddings
-│   ├── 03_classify_constraints.py         # Three-stage classification pipeline
-│   ├── 04_episode_profiles.py             # Aggregate to episode-level 7-dim vectors
-│   ├── 05_cluster_regimes.py              # KMeans + Louvain + k-selection
-│   ├── 06_pca_and_field_test.py           # PCA + field-vs-typology hypothesis test
-│   ├── 07_industry_analysis.py            # Lift analysis for industry signatures
-│   ├── 08_robustness_analysis.py          # Multi-axis sensitivity analysis
-│   ├── 09_validate_kappa.py               # Cohen's kappa on validation sample
-│   └── utils.py                           # Shared helpers
-│
-├── data/
-│   ├── constraint_codebook.json           # Seven-category codebook (Table 1)
-│   ├── episode_metadata.csv               # Episode-to-guest-to-industry mapping
-│   └── README.md                          # Data documentation
-│
-├── validation/
-│   ├── CODING_INSTRUCTIONS.txt            # Codebook handout for human coders
-│   ├── validation_sample.csv              # 230-sentence stratified sample (with pipeline labels)
-│   ├── validation_sample_CODER1.csv       # Blank coder 1 file
-│   ├── validation_sample_CODER2.csv       # Blank coder 2 file
-│   ├── validation_sample_CODER1_completed.csv  # Coder 1 completed labels
-│   ├── validation_sample_CODER2_completed.csv  # Coder 2 completed labels
-│   ├── kappa_summary.csv                  # Table 2 kappa values
-│   ├── kappa_per_category.csv             # Per-category kappa (Appendix C)
-│   ├── confusion_coder1_vs_coder2.csv     # Confusion matrix (Appendix D)
-│   ├── confusion_coder1_vs_pipeline.csv   # Confusion matrix
-│   ├── confusion_coder2_vs_pipeline.csv   # Confusion matrix
-│   └── disagreements_for_adjudication.csv # Cases requiring adjudication
-│
-├── episode_level/
-│   ├── episode_profiles.csv               # 111 episodes × 7 constraint proportions
-│   └── episode_industry_labels.csv        # Episode-to-industry assignments
-│
-├── paper_evidence/
-│   ├── field_vs_typology_test.csv         # Table 8: pre-specified hypothesis test
-│   ├── regime_generalization_k4_5_6.csv   # Table 5: regime stability across k
-│   ├── pca_loadings.csv                   # Table 6: PCA loadings
-│   ├── pca_axis_interpretation.csv        # Table 7: axis interpretations
-│   ├── pca_scree.csv                      # Variance explained per PC
-│   └── bridge_entrepreneurs.csv           # Table 9: bridge episodes
-│
-├── constraint_x_industry/
-│   ├── Q3_lift_industry_x_constraint.csv  # Full lift matrix
-│   └── Q3_industry_signatures.csv         # Table 10: industry signatures
-│
-├── robustness/
-│   ├── k_selection_metrics.csv            # Table 4: silhouette/CH/DB/bootstrap
-│   ├── sensitivity_analysis.csv           # Full per-run sensitivity data
-│   └── sensitivity_summary_by_axis.csv    # Table 11: sensitivity summary
-│
-├── figures/
-│   ├── fig_kmeans_centroids.png           # Figure 1
-│   ├── fig_k_selection.png                # Figure 2
-│   ├── fig_per_cluster_silhouette.png     # Figure 3
-│   ├── fig_pca_scree_loadings.png         # Figure 4
-│   ├── fig_episode_pca.png                # Figure 5
-│   ├── fig_episode_network.png            # Figure 6
-│   ├── fig_Q2_industry_constraint_profile.png  # Figure 7
-│   ├── fig_Q3_lift_industry_constraint.png     # Figure 8
-│   ├── fig_sensitivity_analysis.png       # Figure 9
-│   └── fig_episode_profile_heatmap.png    # Supplementary
-│
-└── outputs/
-    └── constraint_reclassification_v2.csv # Sentence-level final labels
+```sh
+python -m pip install numpy reportlab pypdfium2 Pillow python-docx
+python scen.py
 ```
 
----
+After package installation, the script runs offline. It needs no local Python modules, external data files, notebook, network service or API key. The default run creates a new `SCEN_results` directory in the working directory. If that directory already contains files, the script chooses a fresh directory and prints its path. To specify a new directory, use `python scen.py --out my_results`.
 
-## Reproducibility
+## What the run produces
 
-### Environment
+| Output | Contents |
+| --- | --- |
+| Data | Coded assignments, 118-episode matrix, codebook, review flow and audit changes |
+| Tables | Statistical results, resamples, held-out predictions, sensitivity tests and coverage checks |
+| Article | Seven main and 19 supplementary tables in CSV format |
+| Figures | Five main and four supplementary figures in PDF and 600 dpi PNG |
+| Preview | Smaller images of the five main figures |
+| SCEN_Main_Exhibits.docx | Editable main tables and embedded figures |
+| SCEN_Supplement_Exhibits.docx | Editable supplementary tables and embedded figures |
+| Checks.txt | Run mode and validation checks |
 
-- **Python**: 3.10 or higher
-- **Runtime**: ~90 minutes on a standard Colab CPU instance (no GPU required)
-- **Memory**: 4 GB minimum
+The Word files collect exhibits. The article narrative, references and private validation forms are outside this release.
 
-### Quick Start (Google Colab)
+## Study design
 
-The fastest path to full reproduction is to open the notebook in Colab:
+The 118 interviews include 35 without a qualifying restriction. A category counts once per episode. The 83 interviews with qualifying restrictions yield 163 episode–category pairs and 232 distinct episode–pattern assignments. Among those assignments, 228 identify a single affected role and four identify shared restrictions.
 
-1. Open [`notebooks/SCEN-EC-02-Github.ipynb`](notebooks/SCEN-EC-02-Github.ipynb) in Google Colab
-2. Mount Google Drive when prompted (transcripts must be placed at the expected path)
-3. Run all cells top to bottom
+- **RQ1** counts category prevalence, resamples whole interviews and guest-linked blocks, evaluates Cochran’s Q and 21 exact McNemar comparisons with Holm adjustment, and enumerates 65,536 one-per-returning-guest samples.
+- **RQ2** measures overlap among micro, meso and macro levels.
+- **RQ3** counts distinct roles across recurring patterns, fits four majority rules with each interview held out, and reports recall, balanced accuracy, information gain and sensitivity to grouping, coding and retrieval decisions.
 
-### Local Installation
+The final inventory retains 207 initial assignments plus 17 supplementary assignments, removes six in the conceptual audit, and adds 14 coverage decisions. The 14 final additions were adjudicated by the lead researcher alone. The primary analysis excludes COV012. The boundary check reports what changes if it is included.
 
-```bash
-# Clone the repository
-git clone https://github.com/GelarehGF/Constraint-as-Structural-Field.git
-cd Constraint-as-Structural-Field
+## Replication boundary
 
-# Create a virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
+The program starts from archived coded observations and review decisions. It recalculates statistical tables and graphics. Definitions, descriptive examples, adjudications and qualitative table text come from the study records. Reviewers assessed visible proposals. The bootstrap measures agreement on those proposals. The program does not replace human judgment or reconstruct the original MiniLM candidate ranking.
 
-# Install dependencies
-pip install -r requirements.txt
+The default coverage analysis uses stored lexical counts. Researchers with authorized copies of the original DOCX and UTF-8 TXT files can independently recompute the screen by running
+
+```sh
+python scen.py --transcripts "/path/to/transcripts" --out checked_results
 ```
 
-### Running the Pipeline Locally
+The program reads the immediate folder, matches normalized text by SHA-256 and checks the 118 texts against the archived window counts. It stops if a required text is missing or the counts differ. No source text is copied to the results. For the initial review, P counts nonempty paragraphs. Supplementary and coverage locators count original paragraphs including blanks, or text lines marked L.
 
-The pipeline is organized as nine sequential scripts in `scripts/`. Each script reads its input from the outputs of the prior step and writes its output to the canonical folder:
+## Input guide
 
-```bash
-# Step 1: Extract sentences from raw transcripts
-python scripts/01_extract_transcripts.py --input path/to/transcripts/ --output outputs/sentences.csv
+The embedded constants at the end of the script are readable Python data structures. They include coded records and study identifiers. Someone familiar with a public episode might recognize a case from its description.
 
-# Step 2: Generate embeddings
-python scripts/02_build_embeddings.py --input outputs/sentences.csv --output outputs/embeddings.npy
+- PROPOSALS contains review ID, episode, original pattern, evidence grade and decision.
+- RETAINED, SUPPLEMENT and COVERAGE contain ID, episode, pattern, actor code and evidence grade. ACTORS supplies the role key. D and I indicate direct and indirect parent evidence.
+- ROLE_EDITS and AUDIT_EDITS record the adjudications. Empty audit entries mark exclusions.
+- EPISODES stores episode ID, coded roster group, token count, character count, normalized text digest and lexical hit counts. REPEATS links recurring guests for sensitivity analysis. The Guest field in the exported data is a coded roster group.
+- FIRST_CLUSTERS and SECOND_CLUSTERS store joint counts by unnamed interview cluster. A and D indicate approval and disapproval. The two extra characters in second-round keys identify the two recommended roles.
+- DESCRIPTIVE contains the qualitative tables and CUES supplies the interpretive columns of Table S12. GENDER and INDUSTRY are aggregate counts.
 
-# Step 3: Classify constraint sentences
-python scripts/03_classify_constraints.py --sentences outputs/sentences.csv --embeddings outputs/embeddings.npy --codebook data/constraint_codebook.json --output outputs/constraint_reclassification_v2.csv
+No guest names, transcript files, verbatim interview excerpts or individual review forms are bundled. The MIT license covers the software. It grants no rights to third-party podcast recordings or transcripts.
 
-# Step 4: Aggregate to episode profiles
-python scripts/04_episode_profiles.py --input outputs/constraint_reclassification_v2.csv --output episode_level/episode_profiles.csv
+## Verification
 
-# Step 5: Cluster into regimes
-python scripts/05_cluster_regimes.py --profiles episode_level/episode_profiles.csv --output-dir paper_evidence/
+The reference run used Python 3.12, NumPy 2.3.5, ReportLab 4.4.9, pypdfium2 5.13.0, Pillow 13.0.0 and python-docx 1.2.0. The two runs with and without transcript access produced matching publication tables. All 26 grids were compared with the v18 manuscript and all nine PNGs with the archived figures. File metadata and rendering may vary across package versions.
 
-# Step 6: PCA and field-vs-typology test
-python scripts/06_pca_and_field_test.py --profiles episode_level/episode_profiles.csv --output-dir paper_evidence/
-
-# Step 7: Industry analysis
-python scripts/07_industry_analysis.py --profiles episode_level/episode_profiles.csv --industries episode_level/episode_industry_labels.csv --output-dir constraint_x_industry/
-
-# Step 8: Robustness analysis
-python scripts/08_robustness_analysis.py --profiles episode_level/episode_profiles.csv --output-dir robustness/
-
-# Step 9: Validate against human coders
-python scripts/09_validate_kappa.py --coder1 validation/validation_sample_CODER1_completed.csv --coder2 validation/validation_sample_CODER2_completed.csv --master validation/validation_sample.csv --output-dir validation/
-```
-
-### Transcripts
-
-The 125 podcast transcripts are **not redistributed in this repository** because the audio is hosted by the Innovation Fuel program. Episodes are publicly accessible at the program's hosted location. File names in the pipeline match the public episode identifiers exactly, so any user can independently reconstruct the corpus by downloading the transcripts from the program site.
-
-To run the full pipeline from scratch, place the transcript `.docx` files in a folder named `transcripts/` at the repository root. The classification pipeline is designed to be corpus-agnostic: pointing it at any comparable narrative corpus with the same codebook will produce structurally comparable outputs.
-
----
-
-## What Each Output File Contains
-
-### Table 2 (Validation): `validation/kappa_summary.csv`
-
-| Comparison | Kappa | n | Raw agreement | Interpretation |
-|---|---|---|---|---|
-| Coder 1 vs. Coder 2 | 0.838 | 230 | 86.5% | Almost perfect |
-| Coder 1 vs. Pipeline | 0.491 | 230 | 55.2% | Moderate |
-| Coder 2 vs. Pipeline | 0.446 | 230 | 50.9% | Moderate |
-
-Inter-coder agreement was computed between two coding passes with deliberately differentiated priors (strict, permissive). We treat 0.838 as a measure of codebook discriminability rather than as an independent inter-rater statistic. Per-category kappa values in `kappa_per_category.csv` show that explicit-signal categories (financial, talent, institutional, market) achieve kappa above 0.60 against the pipeline, while diffuse-signal categories (self-imposed, network) show weaker agreement.
-
-### Table 5 (k-Generalization): `paper_evidence/regime_generalization_k4_5_6.csv`
-
-Confirms that the five primary regimes are not k-dependent:
-- k = 4: financial, market, capability, talent (institutional absorbed)
-- k = 5: financial, market, capability, talent, institutional
-- k = 6: financial, market, capability, talent, institutional + self-imposed emerges
-
-### Table 8 (Field vs. Typology): `paper_evidence/field_vs_typology_test.csv`
-
-Six pre-specified discriminating metrics with observed values and verdicts (FIELD / TYPOLOGY / NEITHER). Result: 4/6 FIELD, 1 TYPOLOGY (geometric tautology), 1 NEITHER.
-
-### Table 10 (Industry Signatures): `constraint_x_industry/Q3_industry_signatures.csv`
-
-Constraint lift by industry, log₂ scale. Reveals distinctive positional signatures for each of eight represented industries.
-
-### Table 11 (Robustness): `robustness/sensitivity_summary_by_axis.csv`
-
-Multi-axis sensitivity analysis. Three of four parameter axes fully stable; the fourth (similarity threshold) preserves regime dominants but shifts episode-level assignments as boundaries tighten — the expected signature of a field with fuzzy rather than sharp boundaries.
-
----
-
-## Data Documentation
-
-### Constraint Codebook (`data/constraint_codebook.json`)
-
-Seven categories with definitions, keyword lists, multiword phrases, and exclusion rules:
-
-- **Financial**: capital, funding, cost, affordability, credit
-- **Market**: customer demand, competition, market size, adoption
-- **Institutional**: regulation, law, policy, compliance, licensing
-- **Capability**: internal knowledge, expertise, learning, technical skill
-- **Talent**: hiring, recruiting, retaining, finding qualified people
-- **Network**: industry connections, partnerships, mentors, ecosystem access
-- **Self-imposed**: voluntary limitations from values, ethics, mission
-
-Three exclusion rules govern boundaries:
-1. "couldn't afford to hire X" → financial (not talent)
-2. "didn't know how to do X" → capability (not talent)
-3. "chose not to for ethical reasons" → self-imposed (regardless of surface category)
-
-### Episode Profiles (`episode_level/episode_profiles.csv`)
-
-Each row is one of the 111 analyzable episodes; columns are the proportion of constraint-bearing sentences assigned to each category. Columns:
-
-| Column | Description |
-|---|---|
-| `episode_id` | Public episode identifier |
-| `n_constraint_sentences` | Number of constraint-bearing sentences |
-| `prop_constraint_financial` | Proportion classified as financial |
-| `prop_constraint_market` | Proportion classified as market |
-| `prop_constraint_institutional` | Proportion classified as institutional |
-| `prop_constraint_capability` | Proportion classified as capability |
-| `prop_constraint_talent` | Proportion classified as talent |
-| `prop_constraint_network` | Proportion classified as network |
-| `prop_constraint_self_imposed` | Proportion classified as self-imposed |
-
----
-
-## Validation Workflow
-
-The validation sample was constructed by stratified random selection: approximately 30 sentences per primary category plus 20 unclassified sentences (total n = 230). To reproduce or extend the validation:
-
-1. Open `validation/CODING_INSTRUCTIONS.txt` and review the codebook
-2. Have two independent coders complete `validation_sample_CODER1.csv` and `validation_sample_CODER2.csv` without consulting each other or the pipeline labels
-3. Save the completed files as `*_completed.csv` in the same folder
-4. Run `python scripts/09_validate_kappa.py` to compute Cohen's kappa and generate confusion matrices
-
----
-
-## Generative AI Disclosure
-
-It was not used for data analysis, coding, statistical computation, or interpretation of results. The constraint codebook and all analytical decisions were developed by the authors. All content, methods, and conclusions are the sole responsibility of the authors.
-
-The sentence-transformers/all-MiniLM-L6-v2 model is used within the pipeline as a deterministic feature extractor for sentence embeddings — a generative AI component only in the technical sense that it is a transformer-based model. It is not used to generate any text presented in the paper.
-
----
-
-## Citation
-
-If you use this pipeline or data in your research, please cite:
-
-```bibtex
-@article{ConstraintField2026,
-  title   = {Constraint as Structural Field: A Computational Analysis of Entrepreneurial Discourse},
-  author  = {[Author Name]},
-  journal = {[Journal Name]},
-  year    = {2026},
-  url     = {https://github.com/GelarehGF/Constraint-as-Structural-Field}
-}
-```
-
-See `CITATION.cff` for machine-readable citation metadata.
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-## Contact
-
-For questions about the pipeline, please open an issue on this repository.
-For questions about the paper, contact [author email].
+Expected results include 21 of 29 recurring patterns spanning roles, 134 of 228 category matches and 128 of 228 pattern matches. The program prints checks after it completes.

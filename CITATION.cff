@@ -1,18 +1,9 @@
 cff-version: 1.2.0
-message: "If you use this software or its outputs, please cite the accompanying paper."
-title: "Constraint as Structural Field: A Computational Analysis of Entrepreneurial Discourse"
+message: "Please cite this software and the accompanying study when using these materials."
+title: "Whose Constraint Is It? Distinguishing Constraint Locus from Actor Incidence in Entrepreneurship"
 authors:
   - family-names: "Farhadian"
     given-names: "Gelareh"
-    affiliation: "University Canada West"
 repository-code: "https://github.com/GelarehGF/Constraint-as-Structural-Field"
+version: "18.0.0"
 license: MIT
-version: "1.0.0"
-date-released: "2026-06-30"
-keywords:
-  - entrepreneurship
-  - computational-discourse-analysis
-  - field-theory
-  - constraint-regimes
-  - narrative-analysis
-  - podcast-corpus
